@@ -17,7 +17,7 @@ type ScriptCreateReq struct {
 	Name string `json:"name"`
 }
 
-type ScriptCreateResp struct {
+type OnlyId struct {
 	Id int `json:"id"`
 }
 
@@ -42,6 +42,28 @@ type ComponentConfig struct {
 	Name string `json:"name"`
 }
 
+func getRpc[ResponseBody interface{}](host string, method string) (*ResponseBody, error) {
+	url := fmt.Sprintf("http://%s/rpc/%s", host, method)
+
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("failed to GET components: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("bad response status %s: %s", resp.Status, body)
+	}
+
+	result := new(ResponseBody)
+	if err := json.NewDecoder(resp.Body).Decode(result); err != nil {
+		return nil, fmt.Errorf("failed to decode response: %v", err)
+	}
+
+	return result, nil
+}
+
 func postRpc[RequestBody interface{}, ResponseBody interface{}](host string, method string, body RequestBody) (*ResponseBody, error) {
 	jsonBody, err := json.Marshal(body)
 	if err != nil {
@@ -55,6 +77,10 @@ func postRpc[RequestBody interface{}, ResponseBody interface{}](host string, met
 	}
 	defer resp.Body.Close()
 	log.Printf("POST %s -> %s", url, resp.Status)
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("   -> %s", body)
+	}
 
 	result := new(ResponseBody)
 	if err := json.NewDecoder(resp.Body).Decode(result); err != nil {
@@ -65,7 +91,7 @@ func postRpc[RequestBody interface{}, ResponseBody interface{}](host string, met
 }
 
 func scriptCreate(host string, name string) (int, error) {
-	response, err := postRpc[ScriptCreateReq, ScriptCreateResp](
+	response, err := postRpc[ScriptCreateReq, OnlyId](
 		host,
 		"Script.Create",
 		ScriptCreateReq{Name: name},
@@ -90,25 +116,7 @@ func scriptPutCode(host string, id int, script *bytes.Buffer) error {
 }
 
 func getComponents(host string, offset int) (*ComponentsResponse, error) {
-	url := fmt.Sprintf("http://%s/rpc/Shelly.GetComponents?offset=%d", host, offset)
-
-	resp, err := client.Get(url)
-	if err != nil {
-		return nil, fmt.Errorf("failed to GET components: %v", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		return nil, fmt.Errorf("bad response status %s: %s", resp.Status, body)
-	}
-
-	var result ComponentsResponse
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, fmt.Errorf("failed to decode response: %v", err)
-	}
-
-	return &result, nil
+	return getRpc[ComponentsResponse](host, fmt.Sprintf("Shelly.GetComponents?offset=%d", offset))
 }
 
 func getAllComponents(host string, filter func(Component) bool) ([]Component, error) {
