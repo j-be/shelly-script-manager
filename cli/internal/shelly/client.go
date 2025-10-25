@@ -1,0 +1,131 @@
+package shelly
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"slices"
+	"time"
+)
+
+var client = &http.Client{Timeout: time.Duration(10) * time.Second}
+
+type ScriptCreateReq struct {
+	Name string `json:"name"`
+}
+
+type ScriptCreateResp struct {
+	Id int `json:"id"`
+}
+
+type ScriptPutCodeReq struct {
+	Id     int    `json:"id"`
+	Code   string `json:"code"`
+	Append bool   `json:"append"`
+}
+
+type ComponentsResponse struct {
+	Components []Component `json:"components"`
+	Total      int         `json:"total"`
+}
+
+type Component struct {
+	Key    string          `json:"key"`
+	Config ComponentConfig `json:"config"`
+}
+
+type ComponentConfig struct {
+	Id   int    `json:"id"`
+	Name string `json:"name"`
+}
+
+func postRpc[RequestBody interface{}, ResponseBody interface{}](host string, method string, body RequestBody) (*ResponseBody, error) {
+	jsonBody, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal JSON body: %v", err)
+	}
+
+	url := fmt.Sprintf("http://%s/rpc/%s", host, method)
+	resp, err := client.Post(url, "text/plain; charset=utf-8", bytes.NewReader(jsonBody))
+	if err != nil {
+		return nil, fmt.Errorf("failed to POST script: %v", err)
+	}
+	defer resp.Body.Close()
+	log.Printf("POST %s -> %s", url, resp.Status)
+
+	result := new(ResponseBody)
+	if err := json.NewDecoder(resp.Body).Decode(result); err != nil {
+		return nil, fmt.Errorf("failed to decode response: %v", err)
+	}
+
+	return result, nil
+}
+
+func scriptCreate(host string, name string) (int, error) {
+	response, err := postRpc[ScriptCreateReq, ScriptCreateResp](
+		host,
+		"Script.Create",
+		ScriptCreateReq{Name: name},
+	)
+	if err != nil {
+		return -1, err
+	}
+	return response.Id, nil
+}
+
+func scriptPutCode(host string, id int, script *bytes.Buffer) error {
+	_, err := postRpc[ScriptPutCodeReq, any](
+		host,
+		"Script.PutCode",
+		ScriptPutCodeReq{
+			Id:     id,
+			Code:   fmt.Sprintf("/**\n * Managed by shelly-script-manager\n */\n\n%s", script),
+			Append: false,
+		},
+	)
+	return err
+}
+
+func getComponents(host string, offset int) (*ComponentsResponse, error) {
+	url := fmt.Sprintf("http://%s/rpc/Shelly.GetComponents?offset=%d", host, offset)
+
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("failed to GET components: %v", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("bad response status %s: %s", resp.Status, body)
+	}
+
+	var result ComponentsResponse
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("failed to decode response: %v", err)
+	}
+
+	return &result, nil
+}
+
+func getAllComponents(host string, filter func(Component) bool) ([]Component, error) {
+	var allComponents []Component
+	offset := 0
+
+	for {
+		resp, err := getComponents(host, offset)
+		if err != nil {
+			return allComponents, err
+		}
+		offset += len(resp.Components)
+		filtered := slices.DeleteFunc(resp.Components, filter)
+
+		allComponents = append(allComponents, filtered...)
+		if offset >= resp.Total {
+			return allComponents, nil
+		}
+	}
+}

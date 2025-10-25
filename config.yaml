@@ -1,0 +1,10 @@
+192.168.1.10:
+  scripts:
+    - name: "Boost TRV 200"
+      template: "templates/boost.js"
+      values:
+        id: "200"
+    - name: "Boost TRV 201"
+      template: "templates/boost.js"
+      values:
+        id: "201"
