@@ -107,6 +107,7 @@ The tool interacts with the following Shelly RPC endpoints:
 - [`POST /rpc/Script.Create`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptcreate) - Creates a new script on the device
 - [`POST /rpc/Script.PutCode`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptputcode) - Uploads script code to device
 - [`POST /rpc/Virtual.Add`](https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/#virtualadd) - Creates a new VirtualComponent on the device
+- [`POST /rpc/Virtual.Delete`](https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/#virtualdelete) - Deletes a VirtualComponent on the device
 - [`POST /rpc/Script.SetConfig`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script/#scriptsetconfig) - Set the script config, e.g., "Run on startup"
 - [`POST /rpc/Script.Start`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptstart) - Starts a script
 - [`POST /rpc/Script.Stop`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptstop) - Stops a script

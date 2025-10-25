@@ -9,6 +9,8 @@ import (
 
 type VirtualComponentConfig struct {
 	Name string `yaml:"name"`
+	Type string `yaml:"type"`
+	View string `yaml:"view"`
 }
 
 type ScriptConfig struct {

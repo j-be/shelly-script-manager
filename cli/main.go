@@ -28,7 +28,7 @@ func main() {
 		}
 		for _, vc := range hostConfig.VirtualComponents {
 			log.Printf("## Ensuring virtual component '%s' exists on %s", vc.Name, host)
-			if err := virtualComponentManager.ApplyVirtualComponent(vc.Name); err != nil {
+			if err := virtualComponentManager.ApplyVirtualComponent(vc.Name, vc.Type, vc.View); err != nil {
 				log.Printf("## Failed to apply virtual component %s to host %s: %v", vc.Name, host, err)
 			} else {
 				log.Printf("## Successfully ensured virtual component %s exists on host %s", vc.Name, host)
@@ -40,9 +40,11 @@ func main() {
 			log.Printf("## Failed to initialize script manager for host %s: %v", host, err)
 			continue
 		}
+
+		virtualComponentMap := virtualComponentManager.GetVirtualComponentMapping()
 		for _, script := range hostConfig.Scripts {
 			log.Printf("## Deploying '%s' to %s", script.Template, host)
-			rendered, err := renderer.RenderTemplate(script.Template, script.Values, virtualComponentManager.VirtualComponents)
+			rendered, err := renderer.RenderTemplate(script.Template, script.Values, virtualComponentMap)
 			if err != nil {
 				log.Printf("## Failed to render template %s for host %s: %v", script.Template, host, err)
 			} else if err := scriptManager.ApplyScript(script.Name, rendered, script.Run); err != nil {

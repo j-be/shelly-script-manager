@@ -1,7 +1,11 @@
 192.168.1.10:
   virtualComponents:
     - name: &trv200Boost "TRV 200 Boost"
+      type: "boolean"
+      view: "toggle"
     - name: &trv201Boost "TRV 201 Boost"
+      type: "boolean"
+      view: "toggle"
   scripts:
     - name: "Boost Monitor TRV 200"
       run: true

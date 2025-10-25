@@ -39,6 +39,10 @@ type OnlyId struct {
 	Id int `json:"id"`
 }
 
+type OnlyKey struct {
+	Key string `json:"key"`
+}
+
 type ScriptPutCodeReq struct {
 	Id     int    `json:"id"`
 	Code   string `json:"code"`
@@ -68,6 +72,11 @@ type Component struct {
 type ComponentConfig struct {
 	Id   int    `json:"id"`
 	Name string `json:"name"`
+	Meta *struct {
+		UI struct {
+			View string `json:"view"`
+		} `json:"ui"`
+	} `json:"meta,omitempty"`
 }
 
 type ComponentStatus struct {
@@ -175,9 +184,7 @@ func scriptPutCode(host string, id int, script *bytes.Buffer) error {
 	return err
 }
 
-func virtualComponentCreate(host string, name string) (string, error) {
-	componentType := "boolean"
-
+func virtualComponentCreate(host string, name string, componentType string, view string) (string, error) {
 	resp, err := postRpc[VirtualComponentCreateReq, OnlyId](
 		host,
 		"Virtual.Add",
@@ -187,7 +194,7 @@ func virtualComponentCreate(host string, name string) (string, error) {
 				Name: name,
 				Meta: VirtualComponentConfigMeta{
 					UI: VirtualComponentConfigMetaUI{
-						View: "toggle",
+						View: view,
 					},
 				},
 			},
@@ -199,11 +206,20 @@ func virtualComponentCreate(host string, name string) (string, error) {
 	return fmt.Sprintf("%s:%d", componentType, resp.Id), nil
 }
 
+func virtualComponentDelete(host string, key string) error {
+	_, err := postRpc[OnlyKey, any](
+		host,
+		"Virtual.Delete",
+		OnlyKey{Key: key},
+	)
+	return err
+}
+
 func getComponents(host string, offset int) (*ComponentsResponse, error) {
 	return getRpc[ComponentsResponse](host, fmt.Sprintf("Shelly.GetComponents?offset=%d", offset))
 }
 
-func getAllComponents(host string, filter func(Component) bool) ([]Component, error) {
+func getAllComponents(host string, deleteFunc func(Component) bool) ([]Component, error) {
 	var allComponents []Component
 	offset := 0
 
@@ -213,7 +229,7 @@ func getAllComponents(host string, filter func(Component) bool) ([]Component, er
 			return allComponents, err
 		}
 		offset += len(resp.Components)
-		filtered := slices.DeleteFunc(resp.Components, filter)
+		filtered := slices.DeleteFunc(resp.Components, deleteFunc)
 
 		allComponents = append(allComponents, filtered...)
 		if offset >= resp.Total {
