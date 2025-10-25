@@ -45,7 +45,7 @@ func main() {
 			rendered, err := renderer.RenderTemplate(script.Template, script.Values, virtualComponentManager.VirtualComponents)
 			if err != nil {
 				log.Printf("## Failed to render template %s for host %s: %v", script.Template, host, err)
-			} else if err := scriptManager.ApplyScript(script.Name, rendered); err != nil {
+			} else if err := scriptManager.ApplyScript(script.Name, rendered, script.Run); err != nil {
 				log.Printf("## Failed to apply script %s to host %s: %v", script.Name, host, err)
 			} else {
 				log.Printf("## Successfully deployed script %s to host %s", script.Name, host)

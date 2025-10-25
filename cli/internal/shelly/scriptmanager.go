@@ -40,7 +40,7 @@ func NewScriptManager(host string) (*ScriptManager, error) {
 }
 
 // ApplyScript creates or updates a script with the given name and code
-func (sm *ScriptManager) ApplyScript(name string, code *bytes.Buffer) error {
+func (sm *ScriptManager) ApplyScript(name string, code *bytes.Buffer, run bool) error {
 	// Check if script exists
 	script, exists := sm.scripts[name]
 
@@ -69,9 +69,12 @@ func (sm *ScriptManager) ApplyScript(name string, code *bytes.Buffer) error {
 	if err := scriptPutCode(sm.host, script.Id, code); err != nil {
 		return fmt.Errorf("failed to update script %s: %w", name, err)
 	}
+	if err := scriptEnabled(sm.host, script.Id, run); err != nil {
+		return fmt.Errorf("failed to enable script %s: %w", name, err)
+	}
 
 	// Restart the script if it was running before
-	if script.Running {
+	if run {
 		log.Printf("Starting script: %s", name)
 		if err := scriptSetRunning(sm.host, script.Id, true); err != nil {
 			return fmt.Errorf("failed to restart script %s: %w", name, err)

@@ -13,6 +13,7 @@ type VirtualComponentConfig struct {
 
 type ScriptConfig struct {
 	Name     string                 `yaml:"name"`
+	Run      bool                   `yaml:"run,omitempty"`
 	Template string                 `yaml:"template"`
 	Values   map[string]interface{} `yaml:"values"`
 }

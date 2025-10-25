@@ -45,6 +45,15 @@ type ScriptPutCodeReq struct {
 	Append bool   `json:"append"`
 }
 
+type ScriptSetConfigReq struct {
+	Id     int          `json:"id"`
+	Config ScriptConfig `json:"config"`
+}
+
+type ScriptConfig struct {
+	Enable *bool `json:"enable,omitempty"`
+}
+
 type ComponentsResponse struct {
 	Components []Component `json:"components"`
 	Total      int         `json:"total"`
@@ -123,6 +132,21 @@ func scriptCreate(host string, name string) (int, error) {
 		return -1, err
 	}
 	return response.Id, nil
+}
+
+func scriptEnabled(host string, id int, enabled bool) error {
+	_, err := postRpc[ScriptSetConfigReq, any](
+		host,
+		"Script.SetConfig",
+		ScriptSetConfigReq{
+			Id: id,
+			Config: ScriptConfig{
+				Enable: &enabled,
+			},
+		},
+	)
+
+	return err
 }
 
 func scriptSetRunning(host string, id int, running bool) error {
