@@ -9,7 +9,12 @@ import (
 
 type ScriptManager struct {
 	host    string
-	scripts map[string]int
+	scripts map[string]Script
+}
+
+type Script struct {
+	Id      int
+	Running bool
 }
 
 func NewScriptManager(host string) (*ScriptManager, error) {
@@ -20,9 +25,12 @@ func NewScriptManager(host string) (*ScriptManager, error) {
 	}
 
 	// Create map of scripts
-	scriptsMap := make(map[string]int)
+	scriptsMap := make(map[string]Script)
 	for _, script := range scripts {
-		scriptsMap[script.Config.Name] = script.Config.Id
+		scriptsMap[script.Config.Name] = Script{
+			Id:      script.Config.Id,
+			Running: script.Status.Running != nil && *script.Status.Running,
+		}
 	}
 
 	return &ScriptManager{
@@ -34,22 +42,40 @@ func NewScriptManager(host string) (*ScriptManager, error) {
 // ApplyScript creates or updates a script with the given name and code
 func (sm *ScriptManager) ApplyScript(name string, code *bytes.Buffer) error {
 	// Check if script exists
-	scriptId, exists := sm.scripts[name]
+	script, exists := sm.scripts[name]
 
 	// If script doesn't exist, create it
 	if !exists {
 		log.Printf("Creating new script: %s", name)
-		var err error
-		if scriptId, err = scriptCreate(sm.host, name); err != nil {
+
+		scriptId, err := scriptCreate(sm.host, name)
+		if err != nil {
 			return fmt.Errorf("failed to create script %s: %w", name, err)
 		}
-		sm.scripts[name] = scriptId
+		script = Script{
+			Id:      scriptId,
+			Running: false,
+		}
+		sm.scripts[name] = script
+	} else if script.Running {
+		log.Printf("Stopping running script: %s", name)
+		if err := scriptSetRunning(sm.host, script.Id, false); err != nil {
+			return fmt.Errorf("failed to stop script %s: %w", name, err)
+		}
 	}
 
 	// Update it
 	log.Printf("Updating existing script: %s", name)
-	if err := scriptPutCode(sm.host, scriptId, code); err != nil {
+	if err := scriptPutCode(sm.host, script.Id, code); err != nil {
 		return fmt.Errorf("failed to update script %s: %w", name, err)
+	}
+
+	// Restart the script if it was running before
+	if script.Running {
+		log.Printf("Starting script: %s", name)
+		if err := scriptSetRunning(sm.host, script.Id, true); err != nil {
+			return fmt.Errorf("failed to restart script %s: %w", name, err)
+		}
 	}
 
 	return nil

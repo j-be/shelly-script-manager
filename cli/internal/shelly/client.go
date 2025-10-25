@@ -53,11 +53,16 @@ type ComponentsResponse struct {
 type Component struct {
 	Key    string          `json:"key"`
 	Config ComponentConfig `json:"config"`
+	Status ComponentStatus `json:"status"`
 }
 
 type ComponentConfig struct {
 	Id   int    `json:"id"`
 	Name string `json:"name"`
+}
+
+type ComponentStatus struct {
+	Running *bool `json:"running,omitempty"`
 }
 
 func getRpc[ResponseBody interface{}](host string, method string) (*ResponseBody, error) {
@@ -118,6 +123,19 @@ func scriptCreate(host string, name string) (int, error) {
 		return -1, err
 	}
 	return response.Id, nil
+}
+
+func scriptSetRunning(host string, id int, running bool) error {
+	method := "Script.Stop"
+	if running {
+		method = "Script.Start"
+	}
+	_, err := postRpc[OnlyId, any](
+		host,
+		method,
+		OnlyId{Id: id},
+	)
+	return err
 }
 
 func scriptPutCode(host string, id int, script *bytes.Buffer) error {
