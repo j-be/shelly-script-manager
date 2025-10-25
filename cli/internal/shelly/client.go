@@ -17,6 +17,24 @@ type ScriptCreateReq struct {
 	Name string `json:"name"`
 }
 
+type VirtualComponentCreateReq struct {
+	Type   string                 `json:"type"`
+	Config VirtualComponentConfig `json:"config"`
+}
+
+type VirtualComponentConfig struct {
+	Name string                     `json:"name"`
+	Meta VirtualComponentConfigMeta `json:"meta"`
+}
+
+type VirtualComponentConfigMeta struct {
+	UI VirtualComponentConfigMetaUI `json:"ui"`
+}
+
+type VirtualComponentConfigMetaUI struct {
+	View string `json:"view"`
+}
+
 type OnlyId struct {
 	Id int `json:"id"`
 }
@@ -113,6 +131,30 @@ func scriptPutCode(host string, id int, script *bytes.Buffer) error {
 		},
 	)
 	return err
+}
+
+func virtualComponentCreate(host string, name string) (string, error) {
+	componentType := "boolean"
+
+	resp, err := postRpc[VirtualComponentCreateReq, OnlyId](
+		host,
+		"Virtual.Add",
+		VirtualComponentCreateReq{
+			Type: componentType,
+			Config: VirtualComponentConfig{
+				Name: name,
+				Meta: VirtualComponentConfigMeta{
+					UI: VirtualComponentConfigMetaUI{
+						View: "toggle",
+					},
+				},
+			},
+		},
+	)
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%s:%d", componentType, resp.Id), nil
 }
 
 func getComponents(host string, offset int) (*ComponentsResponse, error) {

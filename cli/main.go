@@ -21,6 +21,20 @@ func main() {
 	// Process each host's scripts
 	for host, hostConfig := range cfg {
 		log.Printf("### Host %s", host)
+		virtualComponentManager, err := shelly.NewVirtualComponentManager(host)
+		if err != nil {
+			log.Printf("## Failed to initialize virtual component manager for host %s: %v", host, err)
+			continue
+		}
+		for _, vc := range hostConfig.VirtualComponents {
+			log.Printf("## Ensuring virtual component '%s' exists on %s", vc.Name, host)
+			if err := virtualComponentManager.ApplyVirtualComponent(vc.Name); err != nil {
+				log.Printf("## Failed to apply virtual component %s to host %s: %v", vc.Name, host, err)
+			} else {
+				log.Printf("## Successfully ensured virtual component %s exists on host %s", vc.Name, host)
+			}
+		}
+
 		scriptManager, err := shelly.NewScriptManager(host)
 		if err != nil {
 			log.Printf("## Failed to initialize script manager for host %s: %v", host, err)
@@ -28,7 +42,7 @@ func main() {
 		}
 		for _, script := range hostConfig.Scripts {
 			log.Printf("## Deploying '%s' to %s", script.Template, host)
-			rendered, err := renderer.RenderTemplate(script.Template, script.Values)
+			rendered, err := renderer.RenderTemplate(script.Template, script.Values, virtualComponentManager.VirtualComponents)
 			if err != nil {
 				log.Printf("## Failed to render template %s for host %s: %v", script.Template, host, err)
 			} else if err := scriptManager.ApplyScript(script.Name, rendered); err != nil {

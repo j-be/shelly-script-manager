@@ -8,7 +8,7 @@ import (
 	"text/template"
 )
 
-func RenderTemplate(tmplPath string, data map[string]interface{}) (*bytes.Buffer, error) {
+func RenderTemplate(tmplPath string, values map[string]interface{}, virtualComponents map[string]string) (*bytes.Buffer, error) {
 	absPath, err := filepath.Abs(tmplPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve template path: %v", err)
@@ -25,7 +25,7 @@ func RenderTemplate(tmplPath string, data map[string]interface{}) (*bytes.Buffer
 	}
 
 	var rendered bytes.Buffer
-	if err := tmpl.Execute(&rendered, map[string]interface{}{"Values": data}); err != nil {
+	if err := tmpl.Execute(&rendered, map[string]interface{}{"Values": values, "VirtualComponents": virtualComponents}); err != nil {
 		return nil, fmt.Errorf("failed to execute template: %v", err)
 	}
 

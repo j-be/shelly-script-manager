@@ -1,4 +1,7 @@
 192.168.1.10:
+  virtualComponents:
+    - name: &trv200Boost "TRV 200 Boost"
+    - name: &trv201Boost "TRV 201 Boost"
   scripts:
     - name: "Boost TRV 200"
       template: "templates/boost.js"

@@ -7,6 +7,10 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+type VirtualComponentConfig struct {
+	Name string `yaml:"name"`
+}
+
 type ScriptConfig struct {
 	Name     string                 `yaml:"name"`
 	Template string                 `yaml:"template"`
@@ -14,7 +18,8 @@ type ScriptConfig struct {
 }
 
 type HostConfig struct {
-	Scripts []ScriptConfig `yaml:"scripts"`
+	VirtualComponents []VirtualComponentConfig `yaml:"virtualComponents"`
+	Scripts           []ScriptConfig           `yaml:"scripts"`
 }
 
 type Config map[string]HostConfig
