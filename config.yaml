@@ -3,11 +3,15 @@
     - name: &trv200Boost "TRV 200 Boost"
     - name: &trv201Boost "TRV 201 Boost"
   scripts:
-    - name: "Boost TRV 200"
-      template: "templates/boost.js"
+    - name: "Boost Monitor TRV 200"
+      run: true
+      template: "templates/boost_monitor.js"
       values:
         id: "200"
-    - name: "Boost TRV 201"
-      template: "templates/boost.js"
+        componentName: *trv200Boost
+    - name: "Boost Monitor TRV 201"
+      run: true
+      template: "templates/boost_monitor.js"
       values:
         id: "201"
+        componentName: *trv201Boost
