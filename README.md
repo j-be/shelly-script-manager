@@ -103,13 +103,15 @@ make build
 
 The tool interacts with the following Shelly RPC endpoints:
 
-- `GET /rpc/Shelly.GetComponents` - Lists available components including Scripts and VirtualComponents
-- `POST /rpc/Script.Create` - Creates a new script on the device
-- `POST /rpc/Script.PutCode` - Uploads script code to device
-- `POST /rpc/Script.Start` - Starts a script
-- `POST /rpc/Script.Stop` - Stops a script
-- `POST /rpc/Script.SetConfig`- Set the script config, e.g., "Run on startup"
-- `POST /rpc/Virtual.Add` - Creates a new VirtualComponent on the device
+- [`GET /rpc/Shelly.GetComponents`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Shelly#shellygetcomponents) - Lists available components including scripts and VirtualComponents
+- [`POST /rpc/Script.Create`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptcreate) - Creates a new script on the device
+- [`POST /rpc/Script.PutCode`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptputcode) - Uploads script code to device
+- [`POST /rpc/Virtual.Add`](https://shelly-api-docs.shelly.cloud/gen2/DynamicComponents/Virtual/#virtualadd) - Creates a new VirtualComponent on the device
+- [`POST /rpc/Script.SetConfig`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script/#scriptsetconfig) - Set the script config, e.g., "Run on startup"
+- [`POST /rpc/Script.Start`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptstart) - Starts a script
+- [`POST /rpc/Script.Stop`](https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Script#scriptstop) - Stops a script
+
+For more details see the [Shelly Gen2 API Documentation](https://shelly-api-docs.shelly.cloud/gen2/).
 
 ## Contributing
 
