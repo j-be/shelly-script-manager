@@ -1,0 +1,22 @@
+{
+  "name": "Shelly script manager CLI",
+  "image": "mcr.microsoft.com/vscode/devcontainers/go:latest",
+  "features": {
+  },
+  "customizations": {
+    "vscode": {
+      "settings": {
+        "go.useLanguageServer": true,
+        "go.toolsEnvVars": {
+          "GO111MODULE": "on"
+        }
+      },
+      "extensions": [
+        "golang.go",
+        "editorconfig.editorconfig"
+      ]
+    }
+  },
+  "postCreateCommand": "cd cli && go mod tidy",
+  "remoteUser": "vscode"
+}
